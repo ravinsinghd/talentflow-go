@@ -1,0 +1,22 @@
+meta {
+  name: Update Candidate
+  type: http
+  seq: 4
+}
+
+put {
+  url: http://localhost:8081/api/candidates/:id
+  body: json
+  auth: none
+}
+
+params:path {
+  id: 
+}
+
+body:json {
+  {
+    "name": "John Updated",
+    "skills": ["Go", "Kubernetes"]
+  }
+}

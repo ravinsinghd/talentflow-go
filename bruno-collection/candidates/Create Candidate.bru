@@ -1,0 +1,21 @@
+meta {
+  name: Create Candidate
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8081/api/candidates
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "John Doe",
+    "email": "john@example.com",
+    "skills": ["Go", "Docker"],
+    "experience": 5,
+    "resume_text": "Experienced backend engineer."
+  }
+}
