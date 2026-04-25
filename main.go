@@ -5,7 +5,6 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"os"
@@ -41,7 +40,7 @@ func initES() {
 	// Handle HTTPS and CA Cert
 	caCertPath := os.Getenv("ELASTICSEARCH_CA_CERT_PATH")
 	if caCertPath != "" {
-		caCert, err := ioutil.ReadFile(caCertPath)
+		caCert, err := os.ReadFile(caCertPath)
 		if err != nil {
 			log.Fatalf("Error reading CA cert from %s: %v", caCertPath, err)
 		}
