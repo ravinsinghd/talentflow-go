@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"github.com/google/uuid"
 )
 
 func uploadResumeHandler(w http.ResponseWriter, r *http.Request) {
@@ -34,8 +35,9 @@ func uploadResumeHandler(w http.ResponseWriter, r *http.Request) {
 		os.MkdirAll(dstDir, os.ModePerm)
 	}
 
-	// Create destination file
-	dstPath := filepath.Join(dstDir, handler.Filename)
+	// Create destination file with UUID in name
+	newFilename := fmt.Sprintf("resume_%s_%s", uuid.New().String(), handler.Filename)
+	dstPath := filepath.Join(dstDir, newFilename)
 	dst, err := os.Create(dstPath)
 	if err != nil {
 		http.Error(w, "Error creating destination file", http.StatusInternalServerError)
