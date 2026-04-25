@@ -1,0 +1,24 @@
+meta {
+  name: List Candidates After Delete
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:8081/api/candidates
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("candidate is removed from list", function() {
+    const candidates = res.getBody();
+    const deletedId = bru.getVar("candidateId");
+    const found = candidates.find(c => c.id === deletedId);
+    expect(found).to.be.undefined;
+  });
+}

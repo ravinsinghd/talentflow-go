@@ -1,13 +1,20 @@
 meta {
   name: List Candidates
   type: http
-  seq: 1
+  seq: 2
 }
 
 get {
   url: http://localhost:8081/api/candidates
   body: none
   auth: none
+}
+
+script:post-response {
+  const candidates = res.getBody();
+  if (candidates && candidates.length > 0) {
+    bru.setVar("candidateId", candidates[0].id);
+  }
 }
 
 tests {

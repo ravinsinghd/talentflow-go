@@ -1,0 +1,23 @@
+meta {
+  name: List Candidates After Update
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:8081/api/candidates
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("candidate name is updated", function() {
+    const candidates = res.getBody();
+    const updated = candidates.find(c => c.id === bru.getVar("candidateId"));
+    expect(updated.name).to.equal("John Updated");
+  });
+}

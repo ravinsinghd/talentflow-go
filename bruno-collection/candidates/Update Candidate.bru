@@ -5,13 +5,9 @@ meta {
 }
 
 put {
-  url: http://localhost:8081/api/candidates/:id
+  url: http://localhost:8081/api/candidates/{{candidateId}}
   body: json
   auth: none
-}
-
-params:path {
-  id: 
 }
 
 body:json {

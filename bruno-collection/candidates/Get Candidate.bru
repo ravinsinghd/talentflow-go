@@ -5,13 +5,9 @@ meta {
 }
 
 get {
-  url: http://localhost:8081/api/candidates/:id
+  url: http://localhost:8081/api/candidates/{{candidateId}}
   body: none
   auth: none
-}
-
-params:path {
-  id: 
 }
 
 tests {

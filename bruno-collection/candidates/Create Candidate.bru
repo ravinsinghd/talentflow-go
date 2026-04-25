@@ -1,7 +1,7 @@
 meta {
   name: Create Candidate
   type: http
-  seq: 2
+  seq: 1
 }
 
 post {
@@ -17,6 +17,13 @@ body:json {
     "skills": ["Go", "Docker"],
     "experience": 5,
     "resume_text": "Experienced backend engineer."
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.id) {
+    bru.setVar("candidateId", body.id);
   }
 }
 
