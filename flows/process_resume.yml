@@ -1,0 +1,25 @@
+id: process_resume
+namespace: dev.talentflow
+
+description: |
+  Flow to process resumes. 
+  Triggered via API with file_id parameter.
+  Ensures sequential execution using concurrency limits.
+
+concurrency:
+  limit: 1
+
+inputs:
+  - id: file_id
+    type: STRING
+    description: "The unique identifier for the file"
+
+tasks:
+  - id: call_processing_api
+    type: io.kestra.plugin.core.http.Request
+    uri: "https://api.example.com/v1/process" # Replace with your actual API URL
+    method: POST
+    contentType: application/json
+    body: 
+      file_id: "{{ inputs.file_id }}"
+    # The task will wait for the API response by default.
