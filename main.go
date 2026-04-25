@@ -5,40 +5,63 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 
+	"github.com/elastic/go-elasticsearch/v8"
 	"github.com/gorilla/mux"
 )
 
-// Item represents a simple resource
-type Item struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+var es *elasticsearch.Client
+
+func initES() {
+	cfg := elasticsearch.Config{
+		Addresses: []string{"http://localhost:9200"},
+	}
+
+	client, err := elasticsearch.NewClient(cfg)
+	if err != nil {
+		log.Fatalf("Error creating the client: %v", err)
+	}
+
+	// Check connection
+	res, err := client.Info()
+	if err != nil {
+		log.Fatalf("Error getting response: %v", err)
+	}
+	defer res.Body.Close()
+
+	if res.IsError() {
+		log.Fatalf("Error: %s", res.String())
+	}
+
+	es = client
+	log.Println("Connected to Elasticsearch")
 }
 
-var items []Item
-
 func main() {
-	// Initialize dummy data
-	items = append(items, Item{ID: "1", Name: "First Item"})
-	items = append(items, Item{ID: "2", Name: "Second Item"})
+	initES()
 
 	r := mux.NewRouter()
 
-	// Endpoints
+	// Base Endpoints
 	r.HandleFunc("/api/health", healthHandler).Methods("GET")
-	r.HandleFunc("/api/items", getItemsHandler).Methods("GET")
 
-	port := ":8081"
+	// Candidate Endpoints
+	r.HandleFunc("/api/candidates", createCandidateHandler).Methods("POST")
+	r.HandleFunc("/api/candidates", listCandidatesHandler).Methods("GET")
+	r.HandleFunc("/api/candidates/{id}", getCandidateHandler).Methods("GET")
+	r.HandleFunc("/api/candidates/{id}", updateCandidateHandler).Methods("PUT")
+	r.HandleFunc("/api/candidates/{id}", deleteCandidateHandler).Methods("DELETE")
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8081"
+	}
 	fmt.Printf("Server starting on port %s...\n", port)
-	log.Fatal(http.ListenAndServe(port, r))
+	log.Fatal(http.ListenAndServe(":"+port, r))
 }
 
 func healthHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"status": "up"})
-}
-
-func getItemsHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(items)
+	json.NewEncoder(w).Encode(map[string]string{"status": "up", "database": "elasticsearch"})
 }
