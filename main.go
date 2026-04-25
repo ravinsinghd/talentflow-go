@@ -94,6 +94,9 @@ func main() {
 	r.HandleFunc("/api/candidates/{id}", updateCandidateHandler).Methods("PUT")
 	r.HandleFunc("/api/candidates/{id}", deleteCandidateHandler).Methods("DELETE")
 
+	// Resume Endpoints
+	r.HandleFunc("/api/resumes/upload", uploadResumeHandler).Methods("POST")
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8081"

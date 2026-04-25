@@ -1,0 +1,21 @@
+meta {
+  name: Upload Resume
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8081/api/resumes/upload
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  resume: @file()
+}
+
+tests {
+  test("status code is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
