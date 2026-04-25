@@ -25,7 +25,11 @@ func uploadResumeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Printf("MIME Header: %+v\n", handler.Header)
 
 	// Create destination directory if it doesn't exist (redundant since I ran mkdir, but good practice)
-	dstDir := "resumes/pending"
+	// Get destination directory from environment variable
+	dstDir := os.Getenv("RESUMES_DIR")
+	if dstDir == "" {
+		dstDir = "resumes/pending"
+	}
 	if _, err := os.Stat(dstDir); os.IsNotExist(err) {
 		os.MkdirAll(dstDir, os.ModePerm)
 	}
