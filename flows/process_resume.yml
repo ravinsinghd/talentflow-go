@@ -17,7 +17,7 @@ inputs:
 tasks:
   - id: call_processing_api
     type: io.kestra.plugin.core.http.Request
-    uri: "https://api.example.com/v1/process" # Replace with your actual API URL
+    uri: "http://172.17.0.1:8081/api/resumes/process"
     method: POST
     contentType: application/json
     body: 
