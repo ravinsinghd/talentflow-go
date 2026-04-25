@@ -114,24 +114,3 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 		"url":      os.Getenv("ELASTICSEARCH_URL"),
 	})
 }
-
-func processResumeHandler(w http.ResponseWriter, r *http.Request) {
-	var payload map[string]interface{}
-	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
-		http.Error(w, "Invalid payload", http.StatusBadRequest)
-		return
-	}
-
-	fileID := payload["file_id"]
-	fmt.Printf("Received processing request for file: %v\n", fileID)
-
-	// TODO: Implement actual processing logic here
-	// e.g., call Python backend, use LLM, etc.
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
-		"status":  "processing_started",
-		"file_id": fmt.Sprintf("%v", fileID),
-	})
-}
