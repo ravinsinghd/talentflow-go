@@ -216,15 +216,17 @@ func listCandidatesHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var candidates []Candidate
-	for _, hit := range resData["hits"].(map[string]interface{})["hits"].([]interface{}) {
-		item := hit.(map[string]interface{})
-		source := item["_source"]
-		candidateJSON, _ := json.Marshal(source)
-		var candidate Candidate
-		json.Unmarshal(candidateJSON, &candidate)
-		candidate.ID = item["_id"].(string)
-		candidates = append(candidates, candidate)
+	candidates := []Candidate{}
+	if hits, ok := resData["hits"].(map[string]interface{})["hits"].([]interface{}); ok {
+		for _, hit := range hits {
+			item := hit.(map[string]interface{})
+			source := item["_source"]
+			candidateJSON, _ := json.Marshal(source)
+			var candidate Candidate
+			json.Unmarshal(candidateJSON, &candidate)
+			candidate.ID = item["_id"].(string)
+			candidates = append(candidates, candidate)
+		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
