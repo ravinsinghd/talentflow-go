@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"bytes"
@@ -9,10 +9,12 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+
 	"github.com/google/uuid"
 )
 
-func uploadResumeHandler(w http.ResponseWriter, r *http.Request) {
+// UploadResumeHandler handles POST requests to /api/resumes/upload
+func (h *Handler) UploadResumeHandler(w http.ResponseWriter, r *http.Request) {
 	// Parse multipart form
 	// Max upload size: 10MB
 	r.ParseMultipartForm(10 << 20)
@@ -57,10 +59,10 @@ func uploadResumeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "Successfully Uploaded File\n")
 
 	// Trigger Kestra Flow in background
-	go triggerKestraFlow(newFilename)
+	go h.triggerKestraFlow(newFilename)
 }
 
-func triggerKestraFlow(fileID string) {
+func (h *Handler) triggerKestraFlow(fileID string) {
 	kestraURL := os.Getenv("KESTRA_URL")
 	namespace := os.Getenv("KESTRA_NAMESPACE")
 	if kestraURL == "" || namespace == "" {
@@ -117,7 +119,8 @@ func triggerKestraFlow(fileID string) {
 	fmt.Printf("Successfully triggered Kestra flow for file: %s\n", fileID)
 }
 
-func processResumeHandler(w http.ResponseWriter, r *http.Request) {
+// ProcessResumeHandler handles POST requests from Kestra to /api/resumes/process
+func (h *Handler) ProcessResumeHandler(w http.ResponseWriter, r *http.Request) {
 	var payload map[string]interface{}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		http.Error(w, "Invalid payload", http.StatusBadRequest)

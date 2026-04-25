@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"os"
 
+	"talentflow-go/handlers"
+
 	"github.com/elastic/go-elasticsearch/v8"
 	"github.com/gorilla/mux"
 	"github.com/joho/godotenv"
@@ -82,21 +84,22 @@ func initES() {
 func main() {
 	initES()
 
+	h := handlers.NewHandler(es)
 	r := mux.NewRouter()
 
 	// Base Endpoints
 	r.HandleFunc("/api/health", healthHandler).Methods("GET")
 
 	// Candidate Endpoints
-	r.HandleFunc("/api/candidates", createCandidateHandler).Methods("POST")
-	r.HandleFunc("/api/candidates", listCandidatesHandler).Methods("GET")
-	r.HandleFunc("/api/candidates/{id}", getCandidateHandler).Methods("GET")
-	r.HandleFunc("/api/candidates/{id}", updateCandidateHandler).Methods("PUT")
-	r.HandleFunc("/api/candidates/{id}", deleteCandidateHandler).Methods("DELETE")
+	r.HandleFunc("/api/candidates", h.CreateCandidateHandler).Methods("POST")
+	r.HandleFunc("/api/candidates", h.ListCandidatesHandler).Methods("GET")
+	r.HandleFunc("/api/candidates/{id}", h.GetCandidateHandler).Methods("GET")
+	r.HandleFunc("/api/candidates/{id}", h.UpdateCandidateHandler).Methods("PUT")
+	r.HandleFunc("/api/candidates/{id}", h.DeleteCandidateHandler).Methods("DELETE")
 
 	// Resume Endpoints
-	r.HandleFunc("/api/resumes/upload", uploadResumeHandler).Methods("POST")
-	r.HandleFunc("/api/resumes/process", processResumeHandler).Methods("POST")
+	r.HandleFunc("/api/resumes/upload", h.UploadResumeHandler).Methods("POST")
+	r.HandleFunc("/api/resumes/process", h.ProcessResumeHandler).Methods("POST")
 
 	port := os.Getenv("PORT")
 	if port == "" {

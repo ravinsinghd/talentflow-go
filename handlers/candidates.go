@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"bytes"
@@ -23,9 +23,8 @@ type Candidate struct {
 	CreatedAt   time.Time `json:"created_at,omitempty"`
 }
 
-// Handlers for Candidate CRUD
-
-func createCandidateHandler(w http.ResponseWriter, r *http.Request) {
+// CreateCandidateHandler handles POST requests to /api/candidates
+func (h *Handler) CreateCandidateHandler(w http.ResponseWriter, r *http.Request) {
 	var candidate Candidate
 	if err := json.NewDecoder(r.Body).Decode(&candidate); err != nil {
 		http.Error(w, "Invalid request payload", http.StatusBadRequest)
@@ -48,7 +47,7 @@ func createCandidateHandler(w http.ResponseWriter, r *http.Request) {
 		Refresh: "true",
 	}
 
-	res, err := req.Do(context.Background(), es)
+	res, err := req.Do(context.Background(), h.es)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("Error indexing document: %v", err), http.StatusInternalServerError)
 		return
@@ -72,7 +71,8 @@ func createCandidateHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(candidate)
 }
 
-func getCandidateHandler(w http.ResponseWriter, r *http.Request) {
+// GetCandidateHandler handles GET requests to /api/candidates/{id}
+func (h *Handler) GetCandidateHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
 
@@ -81,7 +81,7 @@ func getCandidateHandler(w http.ResponseWriter, r *http.Request) {
 		DocumentID: id,
 	}
 
-	res, err := req.Do(context.Background(), es)
+	res, err := req.Do(context.Background(), h.es)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("Error getting document: %v", err), http.StatusInternalServerError)
 		return
@@ -113,7 +113,8 @@ func getCandidateHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(candidate)
 }
 
-func updateCandidateHandler(w http.ResponseWriter, r *http.Request) {
+// UpdateCandidateHandler handles PUT requests to /api/candidates/{id}
+func (h *Handler) UpdateCandidateHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
 
@@ -136,7 +137,7 @@ func updateCandidateHandler(w http.ResponseWriter, r *http.Request) {
 		Refresh:    "true",
 	}
 
-	res, err := req.Do(context.Background(), es)
+	res, err := req.Do(context.Background(), h.es)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("Error updating document: %v", err), http.StatusInternalServerError)
 		return
@@ -151,7 +152,8 @@ func updateCandidateHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func deleteCandidateHandler(w http.ResponseWriter, r *http.Request) {
+// DeleteCandidateHandler handles DELETE requests to /api/candidates/{id}
+func (h *Handler) DeleteCandidateHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
 
@@ -161,7 +163,7 @@ func deleteCandidateHandler(w http.ResponseWriter, r *http.Request) {
 		Refresh:    "true",
 	}
 
-	res, err := req.Do(context.Background(), es)
+	res, err := req.Do(context.Background(), h.es)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("Error deleting document: %v", err), http.StatusInternalServerError)
 		return
@@ -180,7 +182,8 @@ func deleteCandidateHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func listCandidatesHandler(w http.ResponseWriter, r *http.Request) {
+// ListCandidatesHandler handles GET requests to /api/candidates
+func (h *Handler) ListCandidatesHandler(w http.ResponseWriter, r *http.Request) {
 	var buf bytes.Buffer
 	query := map[string]interface{}{
 		"query": map[string]interface{}{
@@ -192,12 +195,12 @@ func listCandidatesHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := es.Search(
-		es.Search.WithContext(context.Background()),
-		es.Search.WithIndex("candidates"),
-		es.Search.WithBody(&buf),
-		es.Search.WithTrackTotalHits(true),
-		es.Search.WithPretty(),
+	res, err := h.es.Search(
+		h.es.Search.WithContext(context.Background()),
+		h.es.Search.WithIndex("candidates"),
+		h.es.Search.WithBody(&buf),
+		h.es.Search.WithTrackTotalHits(true),
+		h.es.Search.WithPretty(),
 	)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("Error searching documents: %v", err), http.StatusInternalServerError)
