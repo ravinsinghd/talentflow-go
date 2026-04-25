@@ -9,3 +9,13 @@ get {
   body: none
   auth: none
 }
+
+tests {
+  test("status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("response is an array", function() {
+    expect(res.getBody()).to.be.an('array');
+  });
+}

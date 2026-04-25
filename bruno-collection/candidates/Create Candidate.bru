@@ -19,3 +19,17 @@ body:json {
     "resume_text": "Experienced backend engineer."
   }
 }
+
+tests {
+  test("status code is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  
+  test("candidate id is present", function() {
+    expect(res.getBody().id).to.be.a('string');
+  });
+  
+  test("name matches", function() {
+    expect(res.getBody().name).to.equal("John Doe");
+  });
+}

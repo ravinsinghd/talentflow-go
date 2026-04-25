@@ -13,3 +13,15 @@ get {
 params:path {
   id: 
 }
+
+tests {
+  test("status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("candidate fields are present", function() {
+    const body = res.getBody();
+    expect(body.id).to.be.a('string');
+    expect(body.name).to.be.a('string');
+  });
+}
