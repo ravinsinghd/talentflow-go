@@ -15,12 +15,12 @@ import (
 // Candidate represents a person applying for a job
 type Candidate struct {
 	ID          string    `json:"id,omitempty"`
-	Name        string    `json:"name"`
-	Email       string    `json:"email"`
-	Skills      []string  `json:"skills"`
-	Experience  int       `json:"experience"`
-	ResumeText  string    `json:"resume_text"`
-	CreatedAt   time.Time `json:"created_at"`
+	Name        string    `json:"name,omitempty"`
+	Email       string    `json:"email,omitempty"`
+	Skills      []string  `json:"skills,omitempty"`
+	Experience  int       `json:"experience,omitempty"`
+	ResumeText  string    `json:"resume_text,omitempty"`
+	CreatedAt   time.Time `json:"created_at,omitempty"`
 }
 
 // Handlers for Candidate CRUD
