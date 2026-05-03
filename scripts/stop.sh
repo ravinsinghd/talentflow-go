@@ -13,7 +13,7 @@ echo "----------------------------------------"
 echo "⚙️ Stopping Kestra..."
 if [ -d "$KESTRA_DIR" ]; then
     cd "$KESTRA_DIR" || exit
-    docker compose down
+    docker compose stop
 else
     echo "Warning: Kestra directory not found at $KESTRA_DIR"
 fi
@@ -24,7 +24,7 @@ echo "🐘 Stopping Postgres..."
 if [ -d "$POSTGRES_DIR" ]; then
     cd "$POSTGRES_DIR" || exit
     # Postgres uses a dot in the filename
-    docker compose -f docker.compose.yml down
+    docker compose -f docker.compose.yml stop
 else
     echo "Warning: Postgres directory not found at $POSTGRES_DIR"
 fi
@@ -35,7 +35,7 @@ echo "🔍 Stopping Elasticsearch..."
 if [ -d "$ELASTIC_DIR" ]; then
     cd "$ELASTIC_DIR" || exit
     # Elasticsearch uses a dot in the filename
-    docker compose -f docker.compose.yml down
+    docker compose -f docker.compose.yml stop
 else
     echo "Warning: Elasticsearch directory not found at $ELASTIC_DIR"
 fi
