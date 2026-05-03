@@ -1,0 +1,34 @@
+id: check_files
+namespace: dev.talentflow
+
+description: |
+  Flow to check for pending resumes and move them to processed directory using native FS plugins.
+
+concurrency:
+  limit: 1
+
+
+tasks:
+  - id: list_files
+    type: io.kestra.plugin.fs.local.List
+    from: "/app/resumes/pending"
+
+  - id: each_file
+    type: io.kestra.plugin.core.flow.ForEach
+    values: "{{ outputs.list_files.files }}"
+    tasks:
+      - id: log_filename
+        type: io.kestra.plugin.core.debug.Echo
+        format: "Processing file: {{ taskrun.value.name }}"
+
+      - id: move_file
+        type: io.kestra.plugin.fs.local.Move
+        from: "{{ taskrun.value.path }}"
+        to: "/app/resumes/processed/{{ taskrun.value.name }}"
+
+
+triggers:
+  - id: schedule
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "*/5 * * * *"
+
