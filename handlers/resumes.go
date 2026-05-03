@@ -1,11 +1,9 @@
 package handlers
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
-	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -57,67 +55,8 @@ func (h *Handler) UploadResumeHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusCreated)
 	fmt.Fprintf(w, "Successfully Uploaded File\n")
-
-	// Trigger Kestra Flow in background
-	go h.triggerKestraFlow(newFilename)
 }
 
-func (h *Handler) triggerKestraFlow(fileID string) {
-	kestraURL := os.Getenv("KESTRA_URL")
-	namespace := os.Getenv("KESTRA_NAMESPACE")
-	if kestraURL == "" || namespace == "" {
-		fmt.Printf("Kestra configuration missing: URL=%s, Namespace=%s\n", kestraURL, namespace)
-		return
-	}
-
-	// Kestra API endpoint for triggering execution
-	url := fmt.Sprintf("%s/api/v1/executions/%s/process_resume", kestraURL, namespace)
-
-	// Prepare multipart form data
-	var b bytes.Buffer
-	w := multipart.NewWriter(&b)
-	fw, err := w.CreateFormField("file_id")
-	if err != nil {
-		fmt.Printf("Error creating form field: %v\n", err)
-		return
-	}
-	if _, err := fw.Write([]byte(fileID)); err != nil {
-		fmt.Printf("Error writing form field: %v\n", err)
-		return
-	}
-	w.Close()
-
-	req, err := http.NewRequest("POST", url, &b)
-	if err != nil {
-		fmt.Printf("Error creating Kestra request: %v\n", err)
-		return
-	}
-	req.Header.Set("Content-Type", w.FormDataContentType())
-	
-	username := os.Getenv("KESTRA_USERNAME")
-	password := os.Getenv("KESTRA_PASSWORD")
-	if username != "" && password != "" {
-		req.SetBasicAuth(username, password)
-	}
-
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		fmt.Printf("Error triggering Kestra flow: %v\n", err)
-		return
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
-		fmt.Printf("Kestra returned non-OK status: %d\n", resp.StatusCode)
-		// Read body for more info
-		body, _ := io.ReadAll(resp.Body)
-		fmt.Printf("Kestra error body: %s\n", string(body))
-		return
-	}
-
-	fmt.Printf("Successfully triggered Kestra flow for file: %s\n", fileID)
-}
 
 // ProcessResumeHandler handles POST requests from Kestra to /api/resumes/process
 func (h *Handler) ProcessResumeHandler(w http.ResponseWriter, r *http.Request) {
