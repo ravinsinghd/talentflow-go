@@ -22,14 +22,15 @@ tasks:
         format: "{{ task.id }} with value {{ taskrun.value }}"
 
       - id: log_filename
-
         type: io.kestra.plugin.core.debug.Echo
-        format: "Processing file: {{ taskrun.value.path ?? taskrun.value }}"
+        format: "Processing file: {{ taskrun.value | jq('.name') | first }}"
 
       - id: move_file
         type: io.kestra.plugin.fs.local.Move
-        from: "{{ taskrun.value.path ?? taskrun.value }}"
-        to: "/app/resumes/processed/{{ (taskrun.value.path ?? taskrun.value) | split('/') | last }}"
+        from: "{{ taskrun.value | jq('.parent') | first }}/{{ taskrun.value | jq('.name') | first }}"
+        to: "/app/resumes/processed/{{ taskrun.value | jq('.name') | first }}"
+
+
 
 
 
