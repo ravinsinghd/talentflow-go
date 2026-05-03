@@ -17,14 +17,20 @@ tasks:
     type: io.kestra.plugin.core.flow.ForEach
     values: "{{ outputs.list_files.files }}"
     tasks:
+      - id: debug_value
+        type: io.kestra.plugin.core.debug.Return
+        format: "{{ task.id }} with value {{ taskrun.value }}"
+
       - id: log_filename
+
         type: io.kestra.plugin.core.debug.Echo
-        format: "Processing file: {{ taskrun.value.name }}"
+        format: "Processing file: {{ taskrun.value.path ?? taskrun.value }}"
 
       - id: move_file
         type: io.kestra.plugin.fs.local.Move
-        from: "{{ taskrun.value.path }}"
-        to: "/app/resumes/processed/{{ taskrun.value.name }}"
+        from: "{{ taskrun.value.path ?? taskrun.value }}"
+        to: "/app/resumes/processed/{{ (taskrun.value.path ?? taskrun.value) | split('/') | last }}"
+
 
 
 triggers:
